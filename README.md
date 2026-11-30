@@ -98,6 +98,12 @@ The app and the database bind to `127.0.0.1` only. Change the ports with `APP_PO
 
 ## Connect an agent
 
+Agents that support MCP OAuth (Claude Code, Claude.ai, Cursor, VS Code and others) need no
+token: add `<APP_URL>/api/mcp` as a remote HTTP server without an `Authorization` header. The
+agent registers itself, opens the browser, and you approve it, for all projects or one. Approved
+agents show up under **Settings → MCP tokens**, where you can revoke them. For CI and clients
+without OAuth, use a token as below.
+
 Create a token under **Settings → MCP tokens**. A token can be scoped to one project, which lets
 the agent leave out the `project` argument — create one per generated repository. The examples
 use the cloud URL; for a local install use `http://localhost:3000/api/mcp` instead (the

@@ -184,6 +184,13 @@ export function ConnectSnippets({ appUrl, token }: { appUrl: string; token?: str
   ];
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {!token && (
+        <p className="text-sm text-muted-foreground">
+          Agents that support MCP OAuth (Claude Code, Claude.ai, Cursor, VS Code and others) need no
+          token: add <code className="font-mono text-xs">{url}</code> without a header and approve
+          the agent in the browser when it asks. The snippets below use a token instead.
+        </p>
+      )}
       <Tabs defaultValue="claude">
         <TabsList className="no-scrollbar w-full justify-start overflow-x-auto">
           {clients.map((client) => (
