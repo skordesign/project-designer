@@ -37,6 +37,7 @@ async function Tokens() {
             createdAt: t.createdAt.toISOString(),
             lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
             revokedAt: t.revokedAt?.toISOString() ?? null,
+            oauth: t.oauth,
           }))}
         />
       </section>

@@ -4,6 +4,7 @@ import {
   customType,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -107,6 +108,9 @@ export const apiTokens = pgTable(
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
     // null = every project; otherwise the token only sees this project.
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    // Set for OAuth access tokens: the grant that issued it, and when it stops working.
+    grantId: uuid("grant_id").references(() => oauthGrants.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: createdAt(),
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
@@ -114,8 +118,64 @@ export const apiTokens = pgTable(
   (t) => [
     index("api_tokens_project_idx").on(t.projectId),
     index("api_tokens_user_idx").on(t.userId),
+    index("api_tokens_grant_idx").on(t.grantId),
   ],
 );
+
+/** OAuth clients registered through dynamic client registration (RFC 7591). Public clients only. */
+export const oauthClients = pgTable("oauth_clients", {
+  // The client_id handed to the client.
+  id: text("id").primaryKey(),
+  name: text("name").notNull().default(""),
+  redirectUris: text("redirect_uris").array().notNull(),
+  // The registration request as sent, for the record.
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull(),
+  createdAt: createdAt(),
+});
+
+/**
+ * A user's consent for an OAuth client, optionally scoped to one project. Holds the SHA-256 of
+ * the current refresh token; access tokens issued from it are rows in api_tokens.
+ */
+export const oauthGrants = pgTable(
+  "oauth_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClients.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    refreshTokenHash: text("refresh_token_hash").notNull().unique(),
+    refreshExpiresAt: timestamp("refresh_expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("oauth_grants_user_idx").on(t.userId),
+    index("oauth_grants_client_idx").on(t.clientId),
+  ],
+);
+
+/** Single-use authorization codes (keyed by their SHA-256), redeemed at the token endpoint. */
+export const oauthCodes = pgTable("oauth_codes", {
+  codeHash: text("code_hash").primaryKey(),
+  clientId: text("client_id")
+    .notNull()
+    .references(() => oauthClients.id, { onDelete: "cascade" }),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  redirectUri: text("redirect_uri").notNull(),
+  codeChallenge: text("code_challenge").notNull(),
+  resource: text("resource").notNull().default(""),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+});
 
 export const COMPONENT_STATUSES = ["todo", "in_progress", "done", "blocked"] as const;
 export type ComponentStatus = (typeof COMPONENT_STATUSES)[number];

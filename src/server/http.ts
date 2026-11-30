@@ -79,3 +79,18 @@ export function parseVersionRef(value: string | null): "draft" | "latest" | numb
 /** A same-origin redirect. Relative, so it works whatever host the request came in on. */
 export const redirectTo = (path: string) =>
   new Response(null, { status: 303, headers: { Location: path } });
+
+// OAuth endpoints are called cross-origin by browser-based MCP clients and must never be cached.
+const OAUTH_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version",
+  "Cache-Control": "no-store",
+};
+
+/** A JSON response for the OAuth endpoints (CORS open, not cacheable). */
+export const oauthJson = (value: unknown, status = 200) =>
+  Response.json(value, { status, headers: OAUTH_HEADERS });
+
+/** The CORS preflight answer for the OAuth endpoints. */
+export const oauthPreflight = () => new Response(null, { status: 204, headers: OAUTH_HEADERS });

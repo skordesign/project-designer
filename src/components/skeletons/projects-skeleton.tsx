@@ -5,7 +5,10 @@ export function ProjectsSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {[1, 2, 3, 4, 5, 6].map((i) => (
-        <Card key={i} className="flex min-h-48 flex-col justify-between border bg-card p-5 shadow-xs">
+        <Card
+          key={i}
+          className="flex min-h-48 flex-col justify-between border bg-card p-5 shadow-xs"
+        >
           <CardContent className="flex flex-1 flex-col gap-3 p-0">
             {/* Header: Icon + Name + Menu */}
             <div className="flex items-start justify-between gap-3">

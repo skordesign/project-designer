@@ -6,7 +6,7 @@ import { getDb } from "@/server/db/client";
 /** Empties every table. Call in beforeEach of each integration test file. */
 export async function resetDb(): Promise<void> {
   await getDb().execute(
-    sql`truncate table component_status, api_tokens, project_versions, projects, sessions, users restart identity cascade`,
+    sql`truncate table component_status, api_tokens, oauth_codes, oauth_grants, oauth_clients, project_versions, projects, sessions, users restart identity cascade`,
   );
 }
 

@@ -34,6 +34,8 @@ export interface TokenRow {
   createdAt: string;
   lastUsedAt: string | null;
   revokedAt: string | null;
+  /** An OAuth grant: an agent that connected through the browser sign-in. */
+  oauth: boolean;
 }
 
 export function TokensTable({ tokens }: { tokens: TokenRow[] }) {
@@ -64,9 +66,12 @@ export function TokensTable({ tokens }: { tokens: TokenRow[] }) {
           {tokens.map((t) => (
             <TableRow key={t.id} className={t.revokedAt ? "opacity-60" : undefined}>
               <TableCell className="font-medium">
-                {t.name} {t.revokedAt && <Badge variant="secondary">Revoked</Badge>}
+                {t.name} {t.oauth && <Badge variant="outline">OAuth</Badge>}{" "}
+                {t.revokedAt && <Badge variant="secondary">Revoked</Badge>}
               </TableCell>
-              <TableCell className="font-mono text-xs">{t.tokenPrefix}…</TableCell>
+              <TableCell className="font-mono text-xs">
+                {t.oauth ? "via sign-in" : `${t.tokenPrefix}…`}
+              </TableCell>
               <TableCell>{t.scope ?? "All projects"}</TableCell>
               <TableCell>
                 <RelativeTime value={t.createdAt} />

@@ -37,7 +37,9 @@ import { fullstackDesign, microservicesDesign } from "@/lib/design/examples/arch
 const CreateInput = z.object({
   name: Name,
   description: Description.default(""),
-  template: z.enum(["blank", "example", "fullstack", "microservices", "game", "game-example"]).default("blank"),
+  template: z
+    .enum(["blank", "example", "fullstack", "microservices", "game", "game-example"])
+    .default("blank"),
 });
 
 const BLANK_GAME_DESIGN: DesignDocumentInput = { schemaVersion: 1, overview: { mode: "game" } };

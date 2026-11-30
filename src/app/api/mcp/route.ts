@@ -2,6 +2,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 
 import { getDb } from "@/server/db/client";
 import { createDesignMcpServer } from "@/server/mcp/server";
+import { resourceMetadataUrl } from "@/server/services/oauth";
 import { verifyToken, type Principal } from "@/server/services/tokens";
 
 // One handler per process. The factory builds a fresh McpServer per request
@@ -15,19 +16,28 @@ const handler = createMcpHandler(
   { onerror: (error) => console.error("[mcp]", error) },
 );
 
-function unauthorized(message: string): Response {
+/** 401 whose challenge points OAuth clients at the protected resource metadata (RFC 9728). */
+function unauthorized(message: string, tokenSent: boolean): Response {
+  const challenge = [
+    `resource_metadata="${resourceMetadataUrl()}"`,
+    ...(tokenSent ? [`error="invalid_token"`] : []),
+  ].join(", ");
   return Response.json(
-    { error: "invalid_token", error_description: message },
-    { status: 401, headers: { "WWW-Authenticate": `Bearer error="invalid_token"` } },
+    { error: tokenSent ? "invalid_token" : "unauthorized", error_description: message },
+    { status: 401, headers: { "WWW-Authenticate": `Bearer ${challenge}` } },
   );
 }
 
 async function serve(request: Request): Promise<Response> {
   const header = request.headers.get("authorization") ?? "";
   const match = /^Bearer\s+(\S+)$/i.exec(header);
-  if (!match) return unauthorized("Missing bearer token. Create one under Settings → MCP tokens.");
+  if (!match)
+    return unauthorized(
+      "Missing bearer token. Sign in with OAuth, or create one under Settings → MCP tokens.",
+      false,
+    );
   const principal = await verifyToken(getDb(), match[1]);
-  if (!principal) return unauthorized("Unknown or revoked token.");
+  if (!principal) return unauthorized("Unknown, expired or revoked token.", true);
   return handler.fetch(request, {
     authInfo: {
       token: match[1],

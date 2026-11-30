@@ -9,8 +9,10 @@ const SIGNED_IN_ONLY = /^\/(projects|settings|api\/projects)(\/|$)/;
  * Optional HTTP Basic auth for the UI and REST routes (APP_BASIC_AUTH="user:pass"), then an
  * optimistic sign-in check: no session cookie on a signed-in-only path goes to the landing page
  * (or 401 for APIs). Local mode (no GitHub credentials) has no sign-in, so it skips that check. The session itself is verified on the server (src/server/auth/current.ts).
- * /api/mcp authenticates with bearer tokens and /api/health must stay open for
- * the container healthcheck, so the matcher skips both.
+ * /api/mcp authenticates with bearer tokens, /api/health must stay open for the container
+ * healthcheck, and the OAuth discovery, registration and token endpoints are called by MCP
+ * clients that can't send Basic auth or a session, so the matcher skips them. /oauth/authorize
+ * is a browser page and stays behind Basic auth.
  */
 export function proxy(request: NextRequest) {
   const denied = checkBasicAuth(request);
@@ -69,5 +71,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export const config = {
-  matcher: ["/((?!api/mcp|api/health|_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!api/mcp|api/health|\\.well-known/oauth-|oauth/register|oauth/token|_next/static|_next/image|favicon.ico).*)",
+  ],
 };

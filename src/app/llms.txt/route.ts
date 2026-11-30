@@ -19,8 +19,9 @@ export async function GET() {
 ## Connect
 
 - MCP endpoint (Streamable HTTP): ${appUrl}/api/mcp
-- Auth: header \`Authorization: Bearer <token>\`. Create a token in the app under
-  Settings → MCP tokens (scope it to one project per generated repository).
+- Auth: OAuth 2.1 (discovery via ${appUrl}/.well-known/oauth-protected-resource, dynamic
+  client registration, PKCE), or header \`Authorization: Bearer <token>\` with a token created
+  in the app under Settings → MCP tokens (scope it to one project per generated repository).
 - Protocol: Model Context Protocol. Start with \`list_projects\`, then
   \`get_design_schema\` once per session.
 

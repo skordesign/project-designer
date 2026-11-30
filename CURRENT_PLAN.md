@@ -57,7 +57,7 @@
 
 **In (v1):** everything in §1. That covers the projects list (create blank, from example, or from archetype templates; rename, duplicate, delete, import/export JSON) and the canvas designer (palette, nesting, typed connections, inspector forms for all kinds, undo/redo, autosave, validation panel, component status badges, walkthrough flow player, high-res PNG/SVG export, Mermaid flow/sequence export, SQL DDL export). It also covers the project sections (Overview, Stack, Conventions, Decisions, Brief preview, Versions with publish, diff and restore), the MCP tokens settings page, the full MCP surface, Feishu card integration, Docker and Compose, and README.
 
-**Out (later; don't build now):** teams, sharing, permissions beyond per-user ownership; real-time multi-user editing; OAuth for MCP; generating code inside the app; reverse-engineering a design from an existing repo; comments; i18n; a native-app shell; host allow-listing / DNS-rebinding protection for the unauthenticated UI (document the localhost-only default instead). Flow layout uses elkjs layered (untidy canvases auto-arrange along the flow on open; lazy-loaded so the initial bundle stays light).
+**Out (later; don't build now):** teams, sharing, permissions beyond per-user ownership; real-time multi-user editing; generating code inside the app; reverse-engineering a design from an existing repo; comments; i18n; a native-app shell; host allow-listing / DNS-rebinding protection for the unauthenticated UI (document the localhost-only default instead). Flow layout uses elkjs layered (untidy canvases auto-arrange along the flow on open; lazy-loaded so the initial bundle stays light).
 
 ## 3. Tech stack (pinned, VERIFIED compatible on 2026-10-08)
 
